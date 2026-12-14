@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>오늘의 옷</title>
+    <meta name="description" content="매일 몇 벌씩 골라 주는 옷 추천" />
+    <meta name="theme-color" content="#f3f1ec" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="오늘의 옷" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="bar">
+        <div class="bar-title">
+          <strong>오늘의 옷</strong>
+          <span id="progress"></span>
+        </div>
+        <nav class="bar-actions">
+          <button type="button" class="icon-button" id="btn-likes" aria-label="좋아요 목록">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
+            <span id="like-count" class="badge" hidden></span>
+          </button>
+          <button type="button" class="icon-button" id="btn-settings" aria-label="설정">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0" /><circle cx="16" cy="7" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="18" cy="17" r="2" /></svg>
+          </button>
+        </nav>
+      </header>
+
+      <main id="feed" class="feed" aria-live="polite"></main>
+      <p class="hint" id="hint">위로 밀면 다음 옷 · 옆으로 밀면 무신사에서 보기</p>
+
+      <section id="view-likes" class="sheet" hidden>
+        <header class="sheet-bar">
+          <button type="button" class="text-button" data-action="close-sheet">닫기</button>
+          <h1>좋아요 목록</h1>
+          <span></span>
+        </header>
+        <p class="sheet-note">무신사에서 열어 장바구니에 담은 뒤 "담았어요"로 표시해 두세요.</p>
+        <ul id="likes-list" class="likes-list"></ul>
+      </section>
+
+      <section id="view-settings" class="sheet" hidden>
+        <header class="sheet-bar">
+          <button type="button" class="text-button" data-action="close-sheet" id="settings-close">닫기</button>
+          <h1 id="settings-title">설정</h1>
+          <span></span>
+        </header>
+        <p class="sheet-note" id="settings-note">입력한 정보는 이 기기에만 저장됩니다.</p>
+        <form id="profile-form" class="form" novalidate>
+          <fieldset>
+            <legend>성별</legend>
+            <div class="segmented">
+              <label><input type="radio" name="gender" value="M" required /><span>남성</span></label>
+              <label><input type="radio" name="gender" value="F" /><span>여성</span></label>
+              <label><input type="radio" name="gender" value="A" /><span>상관없음</span></label>
+            </div>
+          </fieldset>
+          <div class="field-row">
+            <label class="field">나이<input type="number" name="age" inputmode="numeric" min="10" max="99" placeholder="예: 29" /></label>
+            <label class="field">하루 추천 수<input type="number" name="dailyCount" inputmode="numeric" min="1" max="20" value="5" required /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">키 (cm)<input type="number" name="height" inputmode="numeric" min="120" max="220" placeholder="선택" /></label>
+            <label class="field">몸무게 (kg)<input type="number" name="weight" inputmode="numeric" min="30" max="200" placeholder="선택" /></label>
+          </div>
+          <div class="field-row" id="size-fields">
+            <label class="field">상의 사이즈<input type="text" name="topSize" maxlength="8" placeholder="비우면 추정" /></label>
+            <label class="field">하의 사이즈<input type="text" name="bottomSize" maxlength="8" placeholder="비우면 추정" /></label>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button type="submit" class="primary" id="profile-submit">저장</button>
+        </form>
+        <div class="settings-extra" id="settings-extra">
+          <h2>데이터</h2>
+          <button type="button" class="secondary" data-action="reroll">오늘 추천 다시 뽑기</button>
+          <button type="button" class="secondary" data-action="export">기록 내보내기</button>
+          <label class="secondary file-button">기록 가져오기<input type="file" id="import-file" accept="application/json,.json" hidden /></label>
+          <button type="button" class="danger" data-action="reset">모든 기록 지우기</button>
+          <p class="sheet-note" id="catalog-info"></p>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" hidden></div>
+    </div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
