@@ -1,0 +1,58 @@
+name: collect-test
+
+# 수동 실행 전용: GitHub Actions(데이터센터 IP)에서 랭킹 API가 응답하는지 1회 확인한다.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch ranking once
+        run: |
+          curl -sS -m 30 -A "Mozilla/5.0" -D headers.txt -o rank.json \
+            -w "status=%{http_code} size=%{size_download} type=%{content_type}\n" \
+            "https://api.musinsa.com/api2/hm/v5/pans/ranking?storeCode=musinsa" | tee result.txt
+          echo "--- response headers"
+          grep -iE "^HTTP|^server|^cf-|^content-type" headers.txt || true
+
+      - name: Count products
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+
+          status = open("result.txt").read().strip()
+          products = []
+
+          def find(node):
+              if isinstance(node, dict):
+                  if node.get("type") == "PRODUCT_COLUMN":
+                      products.append(node)
+                  for value in node.values():
+                      find(value)
+              elif isinstance(node, list):
+                  for value in node:
+                      find(value)
+
+          try:
+              find(json.load(open("rank.json", encoding="utf-8")))
+          except Exception as error:
+              body = open("rank.json", encoding="utf-8", errors="replace").read()[:300]
+              verdict = f"FAIL: JSON이 아님 ({error})\n응답 앞부분: {body}"
+          else:
+              if products:
+                  first = products[0]["info"]
+                  verdict = (f"PASS: 상품 {len(products)}개 수신 "
+                             f"(1위: {first['brandName']} / {first['productName']})")
+              else:
+                  verdict = "FAIL: JSON은 왔지만 상품이 0개"
+
+          print(status)
+          print(verdict)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"### collect-test\n\n`{status}`\n\n{verdict}\n")
+          sys.exit(0 if verdict.startswith("PASS") else 1)
+          EOF
