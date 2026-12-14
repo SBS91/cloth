@@ -1,0 +1,25 @@
+{
+  "section": "199",
+  "period": "DAILY",
+  "genders": ["M", "F"],
+  "ageBands": [
+    "AGE_BAND_MINOR",
+    "AGE_BAND_20",
+    "AGE_BAND_25",
+    "AGE_BAND_30",
+    "AGE_BAND_35",
+    "AGE_BAND_40"
+  ],
+  "categories": [
+    { "code": "001000", "name": "상의" },
+    { "code": "002000", "name": "아우터" },
+    { "code": "003000", "name": "바지" },
+    { "code": "100000", "name": "원피스/스커트", "genders": ["F"] },
+    { "code": "103000", "name": "신발" },
+    { "code": "004000", "name": "가방" },
+    { "code": "120000", "name": "모자" }
+  ],
+  "keepDays": 14,
+  "delaySeconds": 2,
+  "season": { "leadDaysMin": 15, "leadDaysMax": 30 }
+}
